@@ -1,8 +1,11 @@
-import { User, InsertUser, Analysis, UpdateProfile } from "@shared/schema";
+import { User, InsertUser, Analysis, UpdateProfile, users, analyses } from "@shared/schema";
 import session from "express-session";
-import createMemoryStore from "memorystore";
+import { db } from "./db";
+import { eq } from "drizzle-orm";
+import connectPg from "connect-pg-simple";
+import { pool } from "./db";
 
-const MemoryStore = createMemoryStore(session);
+const PostgresSessionStore = connectPg(session);
 
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
@@ -14,69 +17,63 @@ export interface IStorage {
   sessionStore: session.Store;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private analyses: Map<number, Analysis>;
-  private currentUserId: number;
-  private currentAnalysisId: number;
+export class DatabaseStorage implements IStorage {
   sessionStore: session.Store;
 
   constructor() {
-    this.users = new Map();
-    this.analyses = new Map();
-    this.currentUserId = 1;
-    this.currentAnalysisId = 1;
-    this.sessionStore = new MemoryStore({
-      checkPeriod: 86400000,
+    this.sessionStore = new PostgresSessionStore({
+      pool,
+      createTableIfMissing: true,
     });
   }
 
   async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.currentUserId++;
-    const user: User = {
-      ...insertUser,
-      id,
-      age: null,
-      weight: null,
-      allergies: [],
-      medications: [],
-      medicalConditions: [],
-    };
-    this.users.set(id, user);
+    const [user] = await db
+      .insert(users)
+      .values({
+        ...insertUser,
+        allergies: [],
+        medications: [],
+        medicalConditions: [],
+        age: null,
+        weight: null,
+      })
+      .returning();
     return user;
   }
 
   async updateUserProfile(id: number, profile: UpdateProfile): Promise<User> {
-    const user = await this.getUser(id);
+    const [user] = await db
+      .update(users)
+      .set(profile)
+      .where(eq(users.id, id))
+      .returning();
+
     if (!user) throw new Error("User not found");
-    
-    const updatedUser = { ...user, ...profile };
-    this.users.set(id, updatedUser);
-    return updatedUser;
+    return user;
   }
 
   async createAnalysis(analysis: Omit<Analysis, "id">): Promise<Analysis> {
-    const id = this.currentAnalysisId++;
-    const newAnalysis = { ...analysis, id };
-    this.analyses.set(id, newAnalysis);
+    const [newAnalysis] = await db
+      .insert(analyses)
+      .values(analysis)
+      .returning();
     return newAnalysis;
   }
 
   async getUserAnalyses(userId: number): Promise<Analysis[]> {
-    return Array.from(this.analyses.values()).filter(
-      (analysis) => analysis.userId === userId,
-    );
+    return db.select().from(analyses).where(eq(analyses.userId, userId));
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
