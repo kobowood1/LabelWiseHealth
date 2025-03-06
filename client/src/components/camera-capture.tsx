@@ -9,9 +9,10 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Camera, X, Upload, Redo } from "lucide-react";
+import { Camera, X, Upload, Redo, ImagePlus } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 
 interface CameraCaptureProps {
   onClose: () => void;
@@ -20,6 +21,7 @@ interface CameraCaptureProps {
 export default function CameraCapture({ onClose }: CameraCaptureProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [analysisType, setAnalysisType] = useState<"food" | "medicine">("food");
@@ -62,10 +64,22 @@ export default function CameraCapture({ onClose }: CameraCaptureProps) {
     }
   };
 
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setCapturedImage(reader.result as string);
+        if (stream) stopCamera();
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   const analyzeMutation = useMutation({
     mutationFn: async () => {
       if (!capturedImage) return;
-      
+
       const formData = new FormData();
       const blob = await (await fetch(capturedImage)).blob();
       formData.append("image", blob, "image.jpg");
@@ -100,11 +114,28 @@ export default function CameraCapture({ onClose }: CameraCaptureProps) {
 
       <CardContent className="space-y-4">
         {!stream && !capturedImage && (
-          <div className="aspect-video bg-muted flex items-center justify-center">
-            <Button onClick={startCamera}>
-              <Camera className="mr-2 h-5 w-5" />
-              Start Camera
-            </Button>
+          <div className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
+              <Button onClick={startCamera} className="w-full">
+                <Camera className="mr-2 h-5 w-5" />
+                Use Camera
+              </Button>
+              <Button
+                variant="outline"
+                onClick={() => fileInputRef.current?.click()}
+                className="w-full"
+              >
+                <ImagePlus className="mr-2 h-5 w-5" />
+                Upload Photo
+              </Button>
+            </div>
+            <Input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              className="hidden"
+              onChange={handleFileUpload}
+            />
           </div>
         )}
 
@@ -132,7 +163,7 @@ export default function CameraCapture({ onClose }: CameraCaptureProps) {
               alt="Captured"
               className="w-full aspect-video object-cover rounded-lg"
             />
-            
+
             <RadioGroup
               value={analysisType}
               onValueChange={(value) => setAnalysisType(value as "food" | "medicine")}
@@ -177,7 +208,9 @@ export default function CameraCapture({ onClose }: CameraCaptureProps) {
             variant="outline"
             onClick={() => {
               setCapturedImage(null);
-              startCamera();
+              if (stream) {
+                startCamera();
+              }
             }}
           >
             <Redo className="mr-2 h-4 w-4" />
