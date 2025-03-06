@@ -53,5 +53,6 @@ export async function analyzeLabel(
     response_format: { type: "json_object" },
   });
 
-  return JSON.parse(response.choices[0].message.content);
+  const content = response.choices[0].message.content || '{"summary":"","warnings":[],"recommendations":[]}';
+  return JSON.parse(content);
 }
