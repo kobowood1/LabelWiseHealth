@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import CameraCapture from "@/components/camera-capture";
 import AnalysisCard from "@/components/analysis-card";
-import { UserCircle2, History, Camera } from "lucide-react";
+import { UserCircle2, History, Camera, BarChart2 } from "lucide-react";
 
 export default function HomePage() {
   const { user } = useAuth();
@@ -39,6 +39,11 @@ export default function HomePage() {
           <h1 className="text-xl font-bold">LabelWise</h1>
           <div className="flex gap-2">
             <Button variant="ghost" size="icon" asChild>
+              <Link href="/dashboard">
+                <BarChart2 className="h-5 w-5" />
+              </Link>
+            </Button>
+            <Button variant="ghost" size="icon" asChild>
               <Link href="/profile">
                 <UserCircle2 className="h-5 w-5" />
               </Link>
@@ -66,7 +71,7 @@ export default function HomePage() {
                 <History className="h-5 w-5 text-muted-foreground" />
                 <h2 className="text-lg font-semibold">Recent Analyses</h2>
               </div>
-              
+
               {isLoading ? (
                 <div className="text-center py-8 text-muted-foreground">
                   Loading analyses...
