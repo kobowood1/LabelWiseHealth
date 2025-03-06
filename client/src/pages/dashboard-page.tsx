@@ -18,10 +18,12 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { format } from "date-fns";
-import { Activity, Heart, Utensils, Pill } from "lucide-react";
+import { Activity, Heart, Utensils, Pill, LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, logoutMutation } = useAuth();
   const { data: analyses = [] } = useQuery<Analysis[]>({
     queryKey: ["/api/analyses"],
   });
@@ -68,7 +70,28 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-50 py-8">
       <div className="container mx-auto px-4">
-        <h1 className="text-3xl font-bold mb-8">Health Risk Assessment</h1>
+        <div className="flex justify-between items-center mb-8">
+          <h1 className="text-3xl font-bold">Health Risk Assessment</h1>
+          <div className="flex gap-2">
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              asChild
+            >
+              <Link href="/">
+                <Utensils className="h-5 w-5" />
+              </Link>
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="icon"
+              onClick={() => logoutMutation.mutate()}
+              disabled={logoutMutation.isPending}
+            >
+              <LogOut className="h-5 w-5" />
+            </Button>
+          </div>
+        </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
           {healthData.map((metric) => (

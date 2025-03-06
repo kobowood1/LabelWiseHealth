@@ -6,10 +6,10 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import CameraCapture from "@/components/camera-capture";
 import AnalysisCard from "@/components/analysis-card";
-import { UserCircle2, History, Camera, BarChart2 } from "lucide-react";
+import { UserCircle2, History, Camera, BarChart2, LogOut } from "lucide-react";
 
 export default function HomePage() {
-  const { user } = useAuth();
+  const { user, logoutMutation } = useAuth();
   const [showCamera, setShowCamera] = useState(false);
 
   const { data: analyses = [], isLoading } = useQuery<Analysis[]>({
@@ -47,6 +47,14 @@ export default function HomePage() {
               <Link href="/profile">
                 <UserCircle2 className="h-5 w-5" />
               </Link>
+            </Button>
+            <Button 
+              variant="ghost" 
+              size="icon"
+              onClick={() => logoutMutation.mutate()}
+              disabled={logoutMutation.isPending}
+            >
+              <LogOut className="h-5 w-5" />
             </Button>
           </div>
         </div>
