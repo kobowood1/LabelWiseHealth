@@ -15,10 +15,9 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Plus, X, User, Heart, Pill, AlertTriangle, Scan, Save, ChevronLeft } from "lucide-react";
+import { Plus, X, User, Heart, Pill, AlertTriangle, Scan, Save } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import BottomNav from "@/components/bottom-nav";
-import { Link } from "wouter";
 
 function TagInput({
   value,
@@ -143,18 +142,11 @@ export default function ProfilePage() {
   return (
     <div className="page-bg safe-bottom">
       <header className="sticky top-0 z-40 glass border-b border-white/20">
-        <div className="px-5 h-14 flex items-center gap-3">
-          <Link href="/">
-            <button className="h-8 w-8 rounded-lg bg-muted/50 flex items-center justify-center hover:bg-muted transition-colors btn-press">
-              <ChevronLeft className="h-4 w-4" />
-            </button>
-          </Link>
-          <div className="flex items-center gap-2.5">
-            <div className="h-8 w-8 rounded-lg gradient-primary flex items-center justify-center">
-              <Scan className="h-4 w-4 text-white" />
-            </div>
-            <span className="font-bold text-lg tracking-tight">Health Profile</span>
+        <div className="px-5 h-14 flex items-center gap-2.5">
+          <div className="h-8 w-8 rounded-lg gradient-primary flex items-center justify-center">
+            <Scan className="h-4 w-4 text-white" />
           </div>
+          <span className="font-bold text-lg tracking-tight">Health Profile</span>
         </div>
       </header>
 

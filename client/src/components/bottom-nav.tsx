@@ -4,7 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 
 const navItems = [
   { href: "/", icon: Home, label: "Home" },
-  { href: "/dashboard", icon: BarChart3, label: "Insights" },
+  { href: "/dashboard", icon: BarChart3, label: "Dashboard" },
   { href: "/profile", icon: UserCircle, label: "Profile" },
 ];
 
