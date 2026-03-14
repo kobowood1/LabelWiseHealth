@@ -1,7 +1,6 @@
 import OpenAI from "openai";
 import { UpdateProfile } from "@shared/schema";
 
-// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
 const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
 
 export async function analyzeLabel(
@@ -35,7 +34,7 @@ export async function analyzeLabel(
        - recommendations: array of usage recommendations and precautions based on the user's profile`;
 
   const response = await openai.chat.completions.create({
-    model: "gpt-4o",
+    model: "gpt-5.4",
     messages: [
       {
         role: "user",
