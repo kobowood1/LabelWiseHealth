@@ -14,6 +14,12 @@ import { format } from "date-fns";
 import { Activity, Heart, Utensils, Pill, Scan, TrendingUp } from "lucide-react";
 import BottomNav from "@/components/bottom-nav";
 
+interface AnalysisResult {
+  summary: string;
+  warnings: string[];
+  recommendations: string[];
+}
+
 export default function DashboardPage() {
   const { user } = useAuth();
   const { data: analyses = [] } = useQuery<Analysis[]>({
@@ -50,11 +56,14 @@ export default function DashboardPage() {
     },
   ];
 
-  const chartData = analyses.map((analysis) => ({
-    date: format(new Date(analysis.createdAt), "MMM d"),
-    warnings: (analysis.analysis as any)?.warnings?.length || 0,
-    recommendations: (analysis.analysis as any)?.recommendations?.length || 0,
-  }));
+  const chartData = analyses.map((analysis) => {
+    const result = analysis.analysis as AnalysisResult;
+    return {
+      date: format(new Date(analysis.createdAt), "MMM d"),
+      warnings: result?.warnings?.length || 0,
+      recommendations: result?.recommendations?.length || 0,
+    };
+  });
 
   const recentAnalyses = analyses.slice(0, 5);
 
@@ -170,7 +179,7 @@ export default function DashboardPage() {
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium leading-snug line-clamp-2">
-                        {(analysis.analysis as any).summary}
+                        {(analysis.analysis as AnalysisResult).summary}
                       </p>
                       <p className="text-xs text-muted-foreground mt-0.5">
                         {format(new Date(analysis.createdAt), "MMM d, yyyy")}

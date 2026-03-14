@@ -17,7 +17,7 @@ export default function HomePage() {
 
   if (!user?.age || !user?.weight) {
     return (
-      <div className="page-bg flex items-center justify-center p-6">
+      <div className="page-bg safe-bottom flex items-center justify-center p-6">
         <div className="text-center space-y-6 animate-slide-up">
           <div className="h-20 w-20 rounded-2xl gradient-primary flex items-center justify-center mx-auto shadow-xl shadow-primary/20">
             <Scan className="h-10 w-10 text-white" />
@@ -36,6 +36,7 @@ export default function HomePage() {
             Set Up Profile
           </a>
         </div>
+        <BottomNav />
       </div>
     );
   }
