@@ -1,22 +1,15 @@
 import { useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Camera, X, Upload, Redo, ImagePlus } from "lucide-react";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Camera, X, Redo, ImagePlus, Upload, Utensils, Pill, Loader2 } from "lucide-react";
 
 interface CameraCaptureProps {
   onClose: () => void;
 }
+
+type Step = "choose" | "capture" | "analyze";
 
 export default function CameraCapture({ onClose }: CameraCaptureProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -26,14 +19,22 @@ export default function CameraCapture({ onClose }: CameraCaptureProps) {
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [analysisType, setAnalysisType] = useState<"food" | "medicine">("food");
 
+  const currentStep: Step = !stream && !capturedImage ? "choose" : stream ? "capture" : "analyze";
+  const steps: { key: Step; label: string }[] = [
+    { key: "choose", label: "Choose" },
+    { key: "capture", label: "Capture" },
+    { key: "analyze", label: "Analyze" },
+  ];
+  const stepIndex = steps.findIndex((s) => s.key === currentStep);
+
   const startCamera = async () => {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      const mediaStream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: "environment" },
       });
-      setStream(stream);
+      setStream(mediaStream);
       if (videoRef.current) {
-        videoRef.current.srcObject = stream;
+        videoRef.current.srcObject = mediaStream;
       }
     } catch (error) {
       console.error("Error accessing camera:", error);
@@ -52,13 +53,7 @@ export default function CameraCapture({ onClose }: CameraCaptureProps) {
       const context = canvasRef.current.getContext("2d");
       canvasRef.current.width = videoRef.current.videoWidth;
       canvasRef.current.height = videoRef.current.videoHeight;
-      context?.drawImage(
-        videoRef.current,
-        0,
-        0,
-        videoRef.current.videoWidth,
-        videoRef.current.videoHeight
-      );
+      context?.drawImage(videoRef.current, 0, 0, videoRef.current.videoWidth, videoRef.current.videoHeight);
       setCapturedImage(canvasRef.current.toDataURL("image/jpeg"));
       stopCamera();
     }
@@ -79,22 +74,16 @@ export default function CameraCapture({ onClose }: CameraCaptureProps) {
   const analyzeMutation = useMutation({
     mutationFn: async () => {
       if (!capturedImage) return;
-
       const formData = new FormData();
       const blob = await (await fetch(capturedImage)).blob();
       formData.append("image", blob, "image.jpg");
       formData.append("type", analysisType);
-
       const res = await fetch("/api/analyze", {
         method: "POST",
         body: formData,
         credentials: "include",
       });
-
-      if (!res.ok) {
-        throw new Error("Failed to analyze image");
-      }
-
+      if (!res.ok) throw new Error("Failed to analyze image");
       return res.json();
     },
     onSuccess: () => {
@@ -104,127 +93,168 @@ export default function CameraCapture({ onClose }: CameraCaptureProps) {
   });
 
   return (
-    <Card className="mx-auto max-w-md">
-      <CardHeader className="flex flex-row items-center justify-between">
-        <CardTitle>Capture Label</CardTitle>
-        <Button variant="ghost" size="icon" onClick={onClose}>
-          <X className="h-5 w-5" />
-        </Button>
-      </CardHeader>
+    <div className="fixed inset-0 z-50 glass-dark animate-fade-in">
+      <div className="h-full flex flex-col max-w-lg mx-auto">
+        <div className="flex items-center justify-between p-4">
+          <h2 className="text-white font-semibold text-lg">Scan Label</h2>
+          <button
+            onClick={() => { stopCamera(); onClose(); }}
+            className="h-9 w-9 rounded-xl bg-white/10 flex items-center justify-center text-white hover:bg-white/20 transition-colors btn-press"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
 
-      <CardContent className="space-y-4">
-        {!stream && !capturedImage && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <Button onClick={startCamera} className="w-full">
-                <Camera className="mr-2 h-5 w-5" />
-                Use Camera
-              </Button>
-              <Button
-                variant="outline"
-                onClick={() => fileInputRef.current?.click()}
-                className="w-full"
-              >
-                <ImagePlus className="mr-2 h-5 w-5" />
-                Upload Photo
-              </Button>
+        <div className="flex items-center justify-center gap-2 px-6 mb-6">
+          {steps.map((s, i) => (
+            <div key={s.key} className="flex items-center gap-2 flex-1">
+              <div className={`flex items-center gap-2 flex-1 ${i <= stepIndex ? "opacity-100" : "opacity-40"}`}>
+                <div className={`h-7 w-7 rounded-full flex items-center justify-center text-xs font-bold transition-all duration-300 ${
+                  i <= stepIndex ? "bg-white text-primary" : "bg-white/20 text-white"
+                }`}>
+                  {i + 1}
+                </div>
+                <span className="text-xs text-white font-medium hidden sm:inline">{s.label}</span>
+              </div>
+              {i < steps.length - 1 && (
+                <div className={`h-0.5 flex-1 rounded-full transition-all duration-300 ${
+                  i < stepIndex ? "bg-white" : "bg-white/20"
+                }`} />
+              )}
             </div>
-            <Input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handleFileUpload}
-            />
-          </div>
-        )}
+          ))}
+        </div>
 
-        {stream && (
-          <div className="relative aspect-video bg-black">
-            <video
-              ref={videoRef}
-              autoPlay
-              playsInline
-              className="w-full h-full object-cover"
-            />
-            <Button
-              className="absolute bottom-4 left-1/2 -translate-x-1/2"
-              onClick={captureImage}
-            >
-              Capture
-            </Button>
-          </div>
-        )}
-
-        {capturedImage && (
-          <div className="space-y-4">
-            <img
-              src={capturedImage}
-              alt="Captured"
-              className="w-full aspect-video object-cover rounded-lg"
-            />
-
-            <RadioGroup
-              value={analysisType}
-              onValueChange={(value) => setAnalysisType(value as "food" | "medicine")}
-              className="grid grid-cols-2 gap-4"
-            >
-              <div>
-                <RadioGroupItem
-                  value="food"
-                  id="food"
-                  className="peer sr-only"
-                />
-                <Label
-                  htmlFor="food"
-                  className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-transparent p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
-                >
-                  Food Label
-                </Label>
+        <div className="flex-1 px-4 flex flex-col">
+          {currentStep === "choose" && (
+            <div className="flex-1 flex flex-col items-center justify-center gap-6 animate-scale-in">
+              <div className="text-center mb-4">
+                <p className="text-white/80 text-sm">How would you like to add your label?</p>
               </div>
-              <div>
-                <RadioGroupItem
-                  value="medicine"
-                  id="medicine"
-                  className="peer sr-only"
-                />
-                <Label
-                  htmlFor="medicine"
-                  className="flex flex-col items-center justify-between rounded-md border-2 border-muted bg-transparent p-4 hover:bg-accent hover:text-accent-foreground peer-data-[state=checked]:border-primary [&:has([data-state=checked])]:border-primary"
+              <div className="grid grid-cols-2 gap-4 w-full max-w-xs">
+                <button
+                  onClick={startCamera}
+                  className="flex flex-col items-center gap-3 p-6 rounded-2xl bg-white/10 hover:bg-white/20 transition-all duration-200 text-white btn-press"
                 >
-                  Medicine Label
-                </Label>
+                  <div className="h-14 w-14 rounded-xl bg-white/20 flex items-center justify-center">
+                    <Camera className="h-7 w-7" />
+                  </div>
+                  <span className="text-sm font-medium">Camera</span>
+                </button>
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="flex flex-col items-center gap-3 p-6 rounded-2xl bg-white/10 hover:bg-white/20 transition-all duration-200 text-white btn-press"
+                >
+                  <div className="h-14 w-14 rounded-xl bg-white/20 flex items-center justify-center">
+                    <ImagePlus className="h-7 w-7" />
+                  </div>
+                  <span className="text-sm font-medium">Gallery</span>
+                </button>
               </div>
-            </RadioGroup>
-          </div>
-        )}
+              <Input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={handleFileUpload}
+              />
+            </div>
+          )}
+
+          {currentStep === "capture" && (
+            <div className="flex-1 flex flex-col animate-scale-in">
+              <div className="flex-1 relative rounded-2xl overflow-hidden bg-black">
+                <video
+                  ref={videoRef}
+                  autoPlay
+                  playsInline
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="flex justify-center py-6">
+                <button
+                  onClick={captureImage}
+                  className="relative h-18 w-18 btn-press"
+                >
+                  <div className="absolute inset-0 rounded-full bg-white/30 animate-pulse-ring" />
+                  <div className="relative h-16 w-16 rounded-full bg-white shadow-xl flex items-center justify-center hover:scale-105 transition-transform">
+                    <div className="h-12 w-12 rounded-full border-4 border-primary" />
+                  </div>
+                </button>
+              </div>
+            </div>
+          )}
+
+          {currentStep === "analyze" && (
+            <div className="flex-1 flex flex-col gap-5 animate-scale-in">
+              <div className="rounded-2xl overflow-hidden bg-black/20 max-h-[40vh]">
+                <img
+                  src={capturedImage!}
+                  alt="Captured label"
+                  className="w-full h-full object-contain"
+                />
+              </div>
+
+              <div>
+                <p className="text-white/80 text-xs font-semibold uppercase tracking-wider mb-3">Label Type</p>
+                <div className="grid grid-cols-2 gap-3">
+                  {[
+                    { value: "food" as const, icon: Utensils, label: "Food" },
+                    { value: "medicine" as const, icon: Pill, label: "Medicine" },
+                  ].map(({ value, icon: Icon, label }) => (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setAnalysisType(value)}
+                      className={`flex items-center gap-3 p-4 rounded-xl transition-all duration-200 btn-press ${
+                        analysisType === value
+                          ? "bg-white text-primary shadow-lg"
+                          : "bg-white/10 text-white hover:bg-white/20"
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" />
+                      <span className="text-sm font-semibold">{label}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex gap-3 mt-auto pb-6">
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    setCapturedImage(null);
+                    if (stream) startCamera();
+                  }}
+                  className="flex-1 h-12 rounded-xl bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white btn-press"
+                >
+                  <Redo className="mr-2 h-4 w-4" />
+                  Retake
+                </Button>
+                <Button
+                  onClick={() => analyzeMutation.mutate()}
+                  disabled={analyzeMutation.isPending}
+                  className="flex-1 h-12 rounded-xl bg-white text-primary font-semibold hover:bg-white/90 shadow-lg btn-press"
+                >
+                  {analyzeMutation.isPending ? (
+                    <span className="flex items-center gap-2">
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      Analyzing...
+                    </span>
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      <Upload className="h-4 w-4" />
+                      Analyze
+                    </span>
+                  )}
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
 
         <canvas ref={canvasRef} className="hidden" />
-      </CardContent>
-
-      {capturedImage && (
-        <CardFooter className="flex justify-between">
-          <Button
-            variant="outline"
-            onClick={() => {
-              setCapturedImage(null);
-              if (stream) {
-                startCamera();
-              }
-            }}
-          >
-            <Redo className="mr-2 h-4 w-4" />
-            Retake
-          </Button>
-          <Button
-            onClick={() => analyzeMutation.mutate()}
-            disabled={analyzeMutation.isPending}
-          >
-            <Upload className="mr-2 h-4 w-4" />
-            {analyzeMutation.isPending ? "Analyzing..." : "Analyze"}
-          </Button>
-        </CardFooter>
-      )}
-    </Card>
+      </div>
+    </div>
   );
 }

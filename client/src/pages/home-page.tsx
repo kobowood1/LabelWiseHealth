@@ -1,15 +1,14 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Analysis } from "@shared/schema";
-import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
-import { Button } from "@/components/ui/button";
 import CameraCapture from "@/components/camera-capture";
 import AnalysisCard from "@/components/analysis-card";
-import { UserCircle2, History, Camera, BarChart2, LogOut } from "lucide-react";
+import BottomNav from "@/components/bottom-nav";
+import { Camera, Sparkles, History, Scan } from "lucide-react";
 
 export default function HomePage() {
-  const { user, logoutMutation } = useAuth();
+  const { user } = useAuth();
   const [showCamera, setShowCamera] = useState(false);
 
   const { data: analyses = [], isLoading } = useQuery<Analysis[]>({
@@ -18,80 +17,100 @@ export default function HomePage() {
 
   if (!user?.age || !user?.weight) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-green-50 to-emerald-50">
-        <div className="text-center space-y-4">
-          <h2 className="text-2xl font-bold">Complete Your Profile</h2>
-          <p className="text-muted-foreground">
-            Please complete your health profile to get personalized analysis.
-          </p>
-          <Button asChild>
-            <Link href="/profile">Setup Profile</Link>
-          </Button>
+      <div className="page-bg flex items-center justify-center p-6">
+        <div className="text-center space-y-6 animate-slide-up">
+          <div className="h-20 w-20 rounded-2xl gradient-primary flex items-center justify-center mx-auto shadow-xl shadow-primary/20">
+            <Scan className="h-10 w-10 text-white" />
+          </div>
+          <div>
+            <h2 className="text-2xl font-bold mb-2">Welcome to LabelWise</h2>
+            <p className="text-muted-foreground max-w-xs mx-auto">
+              Complete your health profile to get personalized label analysis
+            </p>
+          </div>
+          <a
+            href="/profile"
+            className="inline-flex items-center gap-2 h-12 px-8 rounded-xl text-sm font-semibold text-white gradient-primary shadow-lg shadow-primary/20 btn-press hover:opacity-90 transition-opacity"
+          >
+            <Sparkles className="h-4 w-4" />
+            Set Up Profile
+          </a>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 to-emerald-50">
-      <header className="border-b bg-white/50 backdrop-blur-sm">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <h1 className="text-xl font-bold">LabelWise</h1>
-          <div className="flex gap-2">
-            <Button variant="ghost" size="icon" asChild>
-              <Link href="/dashboard">
-                <BarChart2 className="h-5 w-5" />
-              </Link>
-            </Button>
-            <Button variant="ghost" size="icon" asChild>
-              <Link href="/profile">
-                <UserCircle2 className="h-5 w-5" />
-              </Link>
-            </Button>
-            <Button 
-              variant="ghost" 
-              size="icon"
-              onClick={() => logoutMutation.mutate()}
-              disabled={logoutMutation.isPending}
-            >
-              <LogOut className="h-5 w-5" />
-            </Button>
+    <div className="page-bg safe-bottom">
+      <header className="sticky top-0 z-40 glass border-b border-white/20">
+        <div className="px-5 h-14 flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-lg gradient-primary flex items-center justify-center">
+              <Scan className="h-4 w-4 text-white" />
+            </div>
+            <span className="font-bold text-lg tracking-tight">LabelWise</span>
           </div>
         </div>
       </header>
 
-      <main className="container mx-auto px-4 py-8 space-y-8">
+      <main className="px-5 pt-6 pb-4">
         {showCamera ? (
           <CameraCapture onClose={() => setShowCamera(false)} />
         ) : (
-          <div className="grid gap-4">
-            <Button
-              size="lg"
-              className="w-full"
-              onClick={() => setShowCamera(true)}
-            >
-              <Camera className="mr-2 h-5 w-5" />
-              Analyze New Label 
-            </Button>
+          <div className="space-y-8 animate-fade-in">
+            <div className="animate-slide-up">
+              <p className="text-muted-foreground text-sm">Welcome back,</p>
+              <h1 className="text-2xl font-bold tracking-tight">{user?.username}</h1>
+            </div>
 
-            <div className="space-y-4">
-              <div className="flex items-center gap-2">
-                <History className="h-5 w-5 text-muted-foreground" />
-                <h2 className="text-lg font-semibold">Recent Analyses</h2>
+            <div className="animate-slide-up animate-stagger-2">
+              <button
+                onClick={() => setShowCamera(true)}
+                className="w-full group relative overflow-hidden rounded-2xl gradient-primary p-6 text-white shadow-xl shadow-primary/20 btn-press"
+              >
+                <div className="absolute inset-0 bg-white/0 group-hover:bg-white/10 transition-colors duration-300" />
+                <div className="absolute -right-4 -top-4 w-24 h-24 rounded-full bg-white/10 group-hover:scale-125 transition-transform duration-500" />
+                <div className="absolute -right-2 -bottom-6 w-32 h-32 rounded-full bg-white/5" />
+
+                <div className="relative flex items-center gap-4">
+                  <div className="relative">
+                    <div className="h-14 w-14 rounded-xl bg-white/20 flex items-center justify-center">
+                      <Camera className="h-7 w-7" />
+                    </div>
+                    <div className="absolute inset-0 rounded-xl bg-white/20 animate-pulse-ring" />
+                  </div>
+                  <div className="text-left">
+                    <h2 className="text-lg font-bold">Scan a Label</h2>
+                    <p className="text-sm text-white/80">Take a photo or upload an image</p>
+                  </div>
+                </div>
+              </button>
+            </div>
+
+            <div className="animate-slide-up animate-stagger-4">
+              <div className="flex items-center gap-2 mb-4">
+                <History className="h-4 w-4 text-muted-foreground" />
+                <h2 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">Recent Analyses</h2>
               </div>
 
               {isLoading ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  Loading analyses...
+                <div className="space-y-3">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="h-32 rounded-xl bg-muted/30 animate-shimmer" />
+                  ))}
                 </div>
               ) : analyses.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
-                  No analyses yet. Start by analyzing a label!
+                <div className="text-center py-12 rounded-2xl border-2 border-dashed border-muted/40">
+                  <Scan className="h-10 w-10 text-muted-foreground/40 mx-auto mb-3" />
+                  <p className="text-sm text-muted-foreground">No analyses yet</p>
+                  <p className="text-xs text-muted-foreground/60 mt-1">Scan your first label to get started</p>
                 </div>
               ) : (
-                <div className="grid gap-4">
-                  {analyses.map((analysis) => (
-                    <AnalysisCard key={analysis.id} analysis={analysis} />
+                <div className="space-y-3">
+                  {analyses.map((analysis, i) => (
+                    <div key={analysis.id} className={`animate-slide-up animate-stagger-${Math.min(i + 1, 6)}`}>
+                      <AnalysisCard analysis={analysis} />
+                    </div>
                   ))}
                 </div>
               )}
@@ -99,6 +118,8 @@ export default function HomePage() {
           </div>
         )}
       </main>
+
+      {!showCamera && <BottomNav />}
     </div>
   );
 }
