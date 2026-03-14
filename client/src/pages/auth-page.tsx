@@ -79,7 +79,7 @@ export default function AuthPage() {
 
           <div className="relative overflow-hidden">
             <div
-              className="flex transition-transform duration-400 ease-out"
+              className="flex transition-transform duration-300 ease-out"
               style={{ transform: activeTab === "login" ? "translateX(0)" : "translateX(-100%)" }}
             >
               <div className="w-full flex-shrink-0 px-0.5">

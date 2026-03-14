@@ -189,10 +189,10 @@ export default function CameraCapture({ onClose }: CameraCaptureProps) {
               <div className="flex justify-center py-6">
                 <button
                   onClick={captureImage}
-                  className="relative h-18 w-18 btn-press"
+                  className="relative h-20 w-20 btn-press"
                 >
                   <div className="absolute inset-0 rounded-full bg-white/30 animate-pulse-ring" />
-                  <div className="relative h-16 w-16 rounded-full bg-white shadow-xl flex items-center justify-center hover:scale-105 transition-transform">
+                  <div className="relative h-16 w-16 mx-auto mt-2 rounded-full bg-white shadow-xl flex items-center justify-center hover:scale-105 transition-transform">
                     <div className="h-12 w-12 rounded-full border-4 border-primary" />
                   </div>
                 </button>

@@ -39,6 +39,10 @@
     background-size: 200% 100%;
   }
 
+  .animate-scale-pulse {
+    animation: scalePulse 2s ease-in-out infinite;
+  }
+
   .animate-bounce-subtle {
     animation: bounceSubtle 0.4s ease-out;
   }
@@ -74,6 +78,11 @@
 @keyframes shimmer {
   from { background-position: 200% 0; }
   to { background-position: -200% 0; }
+}
+
+@keyframes scalePulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.05); }
 }
 
 @keyframes bounceSubtle {
