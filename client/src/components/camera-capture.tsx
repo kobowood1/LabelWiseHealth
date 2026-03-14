@@ -239,7 +239,7 @@ export default function CameraCapture({ onClose }: CameraCaptureProps) {
                   variant="outline"
                   onClick={() => {
                     setCapturedImage(null);
-                    if (stream) startCamera();
+                    startCamera();
                   }}
                   className="flex-1 h-12 rounded-xl bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white btn-press"
                 >

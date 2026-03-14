@@ -1,4 +1,4 @@
-import { useLocation, Link } from "wouter";
+import { useLocation } from "wouter";
 import { Home, BarChart3, UserCircle, LogOut } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 
@@ -9,7 +9,7 @@ const navItems = [
 ];
 
 export default function BottomNav() {
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const { logoutMutation } = useAuth();
 
   return (
@@ -19,23 +19,25 @@ export default function BottomNav() {
         {navItems.map(({ href, icon: Icon, label }) => {
           const isActive = location === href;
           return (
-            <Link key={href} href={href}>
-              <button className={`flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl transition-all duration-300 btn-press ${
+            <button
+              key={href}
+              onClick={() => setLocation(href)}
+              className={`flex flex-col items-center gap-0.5 px-4 py-1.5 rounded-xl transition-all duration-300 btn-press ${
                 isActive
                   ? "text-primary scale-105"
                   : "text-muted-foreground hover:text-foreground"
-              }`}>
-                <div className="relative">
-                  <Icon className={`h-5 w-5 transition-all duration-300 ${isActive ? "stroke-[2.5px]" : ""}`} />
-                  {isActive && (
-                    <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary animate-scale-in" />
-                  )}
-                </div>
-                <span className={`text-[10px] font-medium transition-all duration-300 ${isActive ? "font-semibold" : ""}`}>
-                  {label}
-                </span>
-              </button>
-            </Link>
+              }`}
+            >
+              <div className="relative">
+                <Icon className={`h-5 w-5 transition-all duration-300 ${isActive ? "stroke-[2.5px]" : ""}`} />
+                {isActive && (
+                  <div className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-primary animate-scale-in" />
+                )}
+              </div>
+              <span className={`text-[10px] font-medium transition-all duration-300 ${isActive ? "font-semibold" : ""}`}>
+                {label}
+              </span>
+            </button>
           );
         })}
 
