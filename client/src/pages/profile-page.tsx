@@ -176,7 +176,8 @@ export default function ProfilePage() {
                           placeholder="Years"
                           className="h-11 rounded-xl border-muted/60 bg-white/80 focus:bg-white transition-colors"
                           {...field}
-                          onChange={(e) => field.onChange(Number(e.target.value))}
+                          value={field.value ?? ""}
+                          onChange={(e) => field.onChange(e.target.value === "" ? undefined : Number(e.target.value))}
                         />
                       </FormControl>
                       <FormMessage />
@@ -195,7 +196,8 @@ export default function ProfilePage() {
                           placeholder="kg"
                           className="h-11 rounded-xl border-muted/60 bg-white/80 focus:bg-white transition-colors"
                           {...field}
-                          onChange={(e) => field.onChange(Number(e.target.value))}
+                          value={field.value ?? ""}
+                          onChange={(e) => field.onChange(e.target.value === "" ? undefined : Number(e.target.value))}
                         />
                       </FormControl>
                       <FormMessage />
