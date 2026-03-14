@@ -17,11 +17,8 @@ interface AnalysisResult {
 export default function AnalysisCard({ analysis }: AnalysisCardProps) {
   const [expanded, setExpanded] = useState(false);
 
-  let result: AnalysisResult;
-  try {
-    result = analysis.analysis as AnalysisResult;
-    if (!result || typeof result !== "object") throw new Error("Invalid");
-  } catch {
+  const result = analysis.analysis as AnalysisResult | null;
+  if (!result || typeof result !== "object") {
     return (
       <div className="rounded-2xl bg-white/60 border border-white/40 p-4">
         <p className="text-sm text-destructive">Could not load analysis</p>

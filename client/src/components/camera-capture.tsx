@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useEffect } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
@@ -18,6 +18,21 @@ export default function CameraCapture({ onClose }: CameraCaptureProps) {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [capturedImage, setCapturedImage] = useState<string | null>(null);
   const [analysisType, setAnalysisType] = useState<"food" | "medicine">("food");
+
+  const videoCallbackRef = (node: HTMLVideoElement | null) => {
+    videoRef.current = node;
+    if (node && stream) {
+      node.srcObject = stream;
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (stream) {
+        stream.getTracks().forEach((track) => track.stop());
+      }
+    };
+  }, [stream]);
 
   const currentStep: Step = !stream && !capturedImage ? "choose" : stream ? "capture" : "analyze";
   const steps: { key: Step; label: string }[] = [
@@ -165,7 +180,7 @@ export default function CameraCapture({ onClose }: CameraCaptureProps) {
             <div className="flex-1 flex flex-col animate-scale-in">
               <div className="flex-1 relative rounded-2xl overflow-hidden bg-black">
                 <video
-                  ref={videoRef}
+                  ref={videoCallbackRef}
                   autoPlay
                   playsInline
                   className="w-full h-full object-cover"
