@@ -129,7 +129,7 @@ export default function CameraCapture({ onClose }: CameraCaptureProps) {
                 }`}>
                   {i + 1}
                 </div>
-                <span className="text-xs text-white font-medium hidden sm:inline">{s.label}</span>
+                <span className="text-xs text-white font-medium">{s.label}</span>
               </div>
               {i < steps.length - 1 && (
                 <div className={`h-0.5 flex-1 rounded-full transition-all duration-300 ${

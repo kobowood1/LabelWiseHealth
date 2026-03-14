@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Analysis } from "@shared/schema";
 import { useAuth } from "@/hooks/use-auth";
+import { useLocation } from "wouter";
 import CameraCapture from "@/components/camera-capture";
 import AnalysisCard from "@/components/analysis-card";
 import BottomNav from "@/components/bottom-nav";
@@ -9,6 +10,7 @@ import { Camera, Sparkles, History, Scan } from "lucide-react";
 
 export default function HomePage() {
   const { user } = useAuth();
+  const [, setLocation] = useLocation();
   const [showCamera, setShowCamera] = useState(false);
 
   const { data: analyses = [], isLoading } = useQuery<Analysis[]>({
@@ -28,13 +30,13 @@ export default function HomePage() {
               Complete your health profile to get personalized label analysis
             </p>
           </div>
-          <a
-            href="/profile"
+          <button
+            onClick={() => setLocation("/profile")}
             className="inline-flex items-center gap-2 h-12 px-8 rounded-xl text-sm font-semibold text-white gradient-primary shadow-lg shadow-primary/20 btn-press hover:opacity-90 transition-opacity"
           >
             <Sparkles className="h-4 w-4" />
             Set Up Profile
-          </a>
+          </button>
         </div>
         <BottomNav />
       </div>
